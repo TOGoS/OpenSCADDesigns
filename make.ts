@@ -1404,10 +1404,26 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 128
 		}),
-		...multiOsdBuildRules("2023/phone-holder/BrickHolder1.scad", ["p1963"], {
+		
+		...multiOsdBuildRules("2023/phone-holder/BrickHolder1.scad", ["p1297","p1299","p1963"], {
 			cameraPosition: [-15,-20, 20],
 			imageSize: [256,256],
 		}),
+		// [2026-11-30]: Let's compare the newly-generated PNGs to ones from already-generated STLs...
+		// Yep, they match!  (Color's different, as expected; from-stls are just blue.)
+		...fromStlBuildRules("p1297-from-stl", "urn:bitprint:HUQYJKAJGOK5COCQPY6YVKOQJGYDQLN5.JYREMJ4HIHVQ6XGKMRCGP2IKX42YOB4VYKGS7UA", {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPosition: [-15,-20, 20],
+			imageSize: [256,256],
+			paletteSize: 128
+		}),
+		...fromStlBuildRules("p1299-from-stl", "urn:bitprint:XIN2MB3AAGUUA36ZPW5FXKRUK6B5WX4H.B45EN5NXDSEHTBIPBGOPTCQ4QMUEJQ2PCJ5LHPA", {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPosition: [-15,-20, 20],
+			imageSize: [256,256],
+			paletteSize: 128
+		}),
+
 		...multiOsdBuildRules("2023/phone-holder/BrickHolder2.scad", ["p1964", "p1965", "p1966"], {
 			cameraPosition: [-15,-20, 20],
 			imageSize: [256,256],
@@ -2020,6 +2036,14 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 128,
 		}),
+		...multiOsdBuildRules("2023/phone-holder/GenericInsert1.scad", [
+			"p1705",
+		], {
+			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
+			cameraPosition: [40,-40,40],
+			imageSize: [512,512],
+			paletteSize: 128,
+		}),	
 		...multiOsdBuildRules("2023/phone-holder/GenericInsert2.scad", ["p2392","p2393"], {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
 			cameraPosition: [40,-40,40],

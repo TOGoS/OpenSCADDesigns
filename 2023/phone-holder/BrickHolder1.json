@@ -9,7 +9,8 @@
 			"margin": "1",
 			"min_wall_thickness": "4"
 		},
-		"p1299 - spacer for p1297": {
+		"p1299": {
+			"description": "spacer for p1297",
 			"bottom_hole_size": "[19.05, 19.05]",
 			"brick_size": "[47.1, 30, 108.3]",
 			"margin": "1",
