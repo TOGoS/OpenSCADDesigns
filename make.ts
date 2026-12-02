@@ -856,13 +856,7 @@ function resourceRefFilePart(ref:string) : string {
 	return '-' + ref.replaceAll(':', '-').replaceAll('/', '-').replaceAll('\\', '-').replace(/-(?=\.[^.\/\\]+$)/, '');
 }
 
-/**
- * Similar to osdBuildRules, but sources the geometry from an existing STL
- * (resource name: URI or path) via a generated one-line STL-importing .scad
- * in `${outDir}/.temp`; local files are prereqs in place,
- * so they can themselves be build targets.
- */
-function fromStlBuildRules(partId:string, stlRef:string, opts:{
+type FromSTLOpts = {
 	openScadCmd?: OpenSCADCmd,
 	openScadFeaturesEnabled?: OpenSCADFeatureName[],
 	cameraPosition?: Vec3<number>,
@@ -871,7 +865,15 @@ function fromStlBuildRules(partId:string, stlRef:string, opts:{
 	imageRotation?: number,
 	imageSize?: Vec2<number>,
 	paletteSize?: number,
-}={}) : {[targetName:string]: BuildRule} {
+};
+
+/**
+ * Similar to osdBuildRules, but sources the geometry from an existing STL
+ * (resource name: URI or path) via a generated one-line STL-importing .scad
+ * in `${outDir}/.temp`; local files are prereqs in place,
+ * so they can themselves be build targets.
+ */
+function fromStlBuildRules(partId:string, stlRef:string, opts:FromSTLOpts={}) : {[targetName:string]: BuildRule} {
 	const outDir = outDirForPartId(partId);
 	const tempDir = `${outDir}/.temp`;
 	const ref = decodeResourceName(stlRef);
@@ -977,6 +979,15 @@ function fromStlBuildRules(partId:string, stlRef:string, opts:{
 	const allRules = {...rules, ...osdRules, ...stlOverride};
 	// Don't generate a build rule for the STL if it's the input!
 	if( refIsOwnOutput ) delete allRules[archiveStlPath];
+	return allRules;
+}
+
+function multiFromStlBuildRules(namesToStlUrns:{[name:string]: string}, opts:FromSTLOpts={}) : {[targetName:string]: BuildRule} {
+	const allRules : {[targetName:string]: BuildRule} = {}
+	for( const name in namesToStlUrns ) {
+		const subRules = fromStlBuildRules(name, namesToStlUrns[name], opts);
+		for( const tn in subRules ) allRules[tn] = subRules[tn];
+	}
 	return allRules;
 }
 
@@ -1247,6 +1258,20 @@ const builder = new Builder({
 			cameraPosition: [-80, 80, 120],
 			imageSize: [256,256],
 			paletteSize: 63,
+		}),
+		...multiFromStlBuildRules({
+			"p1327-from-stl": "urn:bitprint:7LH6242G7ZVEKXNWQSYYUXDED3G4H2L2.GIEYDJVPWNGDO3U76TOHW3IGHJPZMQLQFJ4PCUA",
+			"p1328-from-stl": "urn:bitprint:LOA6ZUXPVUPZUFTHIROHUQACGW4PDU2E.CSB4Y5R4NU6EJYFJIYDN5F5HL6BDA2KMDJBPZXY",
+			"p1332-from-stl": "urn:bitprint:WYW5TFZCO5V4GSM7VPN4GINH6ELLGQOA.DAL4DX3BESOJIFC5JZPTWVZKWW37EN2GZFILRIY",
+			"p1462-from-stl": "urn:bitprint:DCH4HKHPJWUF2GZCVBCF2SVH6XJCVFL6.O2VOYVVX7CQ4RYI57CWTMEQUKAR5LHVAKMXXULY",
+		}, {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPositions: {
+				"default": [-15,-20, 20],
+				"alt"    : [-15, -5, 20],
+			},
+			imageSize: [256,256],
+			paletteSize: 128
 		}),
 		...osdBuildRules("p1346", {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD, // Only because OpenSCAD 2021 takes forever!
@@ -2265,6 +2290,15 @@ const builder = new Builder({
 			cameraPosition: [ 40, -40, 20],
 			imageSize: [384, 384],
 			paletteSize: 63
+		}),
+		...multiFromStlBuildRules({
+			"p2498-from-stl": "urn:bitprint:RKKQ6SRM4M543NVR5TZNV5WXA43RJ3X5.JIES6WAHS5MG66I5OSFEJ7GDBJTR245NM2RIUHI",
+			"p2499-from-stl": "urn:bitprint:OQJQGML4NRNGZGU72CQFLTBGKOWBORML.EX4PVBCF7TKPNOGDDWFZGS7PJWDBLB6EISQUALY",
+		}, {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPosition: [-15,-20, 20],
+			imageSize: [256,256],
+			paletteSize: 128
 		}),
 		...multiOsdBuildRules("2023/phone-holder/JetKVMHolder.scad", [
 			"p2503-v0.2", "p2505", "p2506-v0.7",
