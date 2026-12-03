@@ -1,4 +1,4 @@
-// TOGHoleLib2.31
+// TOGHoleLib2.32
 //
 // Library of hole shapes!
 // Mostly to accommodate counterbored/countersunk screws.
@@ -88,6 +88,8 @@
 // - Support "square-" + side-to-side width hole style
 // v2.31:
 // - Adjust calculation of effective flange radius for THL-1006-like holes
+// v2.32:
+// - Add THL-1023 support for slots
 
 use <./TOGMod1Constructors.scad>
 use <./TOGPolyHedronLib1.scad>
@@ -358,6 +360,7 @@ function tog_holelib2__decode_holezds(
 	type == "THL-1006-3/16in" ? tog_holelib2__decode_holezds("THL-1006", inset=3/16*inch) :
 	is_list(type) && type[0] == "tog-hgolelib2-holezds" ? type :
 	type == "THL-1001" ? tog_holelib2_countersunk_holezds(7.5, 3.5, 1.7, 4.5, inset=tog_holelib2__coalesce(inset, 0.1) ) :
+	type == "THL-1023" ? tog_holelib2_countersunk_holezds(6.2, 3.5, 0  , 3.5, inset=tog_holelib2__coalesce(counterbore_inset, 2) ) :
 	type == "THL-1006" ? let( _inset =
 		!is_undef(counterbore_inset) ? counterbore_inset :
 		!is_undef(inset) ? inset : 3.175
