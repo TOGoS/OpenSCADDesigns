@@ -1,0 +1,16 @@
+{
+	"parameterSets": {
+		"p2654": {
+			"width": "2chunk",
+			"depth": "3chunk",
+			"height": "3/4inch",
+			"bottom_membrane_thickness": "0.2mm",
+			"floor_thickness": "1/4inch",
+			"slot_length": "3/8inch",
+			"wall_thickness": "1/4inch",
+			"$tgx11_offset": "-0.15",
+			"$fn": "48"
+		}
+	},
+	"fileFormatVersion": "1"
+}
