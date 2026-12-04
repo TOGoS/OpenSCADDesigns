@@ -2561,7 +2561,7 @@ const builder = new Builder({
 			paletteSize: 128,
 		}),
 		...multiOsdBuildRules("2023/togridpile/E3PoopCatcher0.scad", [
-			"p2654",
+			"p2654", "p2656",
 		], {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
 			cameraPositions: {

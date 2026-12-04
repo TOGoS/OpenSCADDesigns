@@ -10,6 +10,19 @@
 			"wall_thickness": "1/4inch",
 			"$tgx11_offset": "-0.15",
 			"$fn": "48"
+		},
+		"p2656": {
+			"description": "1x3-chunk x 3/32mm spacer baseplate",
+			"width": "1chunk",
+			"depth": "3chunk",
+			"height": "3/32inch",
+			"bottom_style": "flat",
+			"top_style": "tgx11-f-chunk",
+			"slot_length": "3/8inch",
+			"lip_height": "1.5mm",
+			"bottom_membrane_thickness": "0.2mm",
+			"$tgx11_offset": "-0.15",
+			"$fn": "48"
 		}
 	},
 	"fileFormatVersion": "1"
