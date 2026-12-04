@@ -1,4 +1,4 @@
-// TGx12.0.12 - can we uhm sqrt(2)/4 stuff
+// TGx12.0.13 - can we uhm sqrt(2)/4 stuff
 // 
 // v12.0.1:
 // - Rough first 
@@ -45,18 +45,27 @@
 // - Start work on cavity modifier system, with `tsl+fs` and `ll` modifiers to square cavity.
 // v12.0.12:
 // - `floor_thickness` parameter
+// v12.0.13:
+// - More bottom styles!
 // 
 // For now, chunk-based structures will only work properly when
 // block X/Y size is an integer multiple of one chunk.
 // I *could* fix this at some point, but it's low priority.
 // Just switch to atom- or block-based styles.
 // 
+// TODO: Separate foot connector style from main bottom_style selection
+// 
 // TODO: tgx12-m-atom+intra-chunk-connectors : like tgx12-m-atom+connectors,
 // but connectors don't span between chunks.
+// 
+// TODO: Unify chunk/inchunk/block/inblock secondary foot generation
+// 
+// TODO: Figure out why Manifold engine chokes when we select the inblock secondary foot shapes;
+// might just need a tiny offset somewhere.
 
 block_size = "6atom 3atom 1/4inch";
 // Segmentation of bottom of block above the nubbins
-bottom_style = "flat"; // ["flat", "tgx12-f-atom", "tgx12-f-atom+connectors", "tgx12-m-atom", "tgx12-m-atom+connectors", "tgx12-m-atom/chunk", "tgx12-m-atom/flat"]
+bottom_style = "flat"; // ["flat", "tgx12-f-atom", "tgx12-f-atom+connectors", "tgx12-m-atom", "tgx12-m-atom+connectors", "tgx12-m-atom/chunk", "tgx12-m-atom/chunk+connectors", "tgx12-m-atom/block", "tgx12-m-atom/block+connectors", "tgx12-m-atom/inblock+connectors", "tgx12-m-atom/flat"]
 // Segmentation of top of block under the nubbins
 top_style = "flat"; // ["flat", "tgx11-f-block", "tgx11-f-chunk", "tgx12-f-atom", "tgx12-m-atom", "tgx12-m-atom/chunk", "tgx12-m-atom/flat"]
 // Nominal length of nubbins
@@ -360,6 +369,38 @@ togmod1_domodule(
 		),
 		layer_points_transform = "key0-to-z"
 	))
+	let( secondary_block_foot = let(oH=$tgx11_offset*(sqrt(2)-1), oF=$tgx11_offset) tphl1_make_polyhedron_from_layer_function(
+		[
+			[        nub_overlap_mm - oF , 0 - bev + nub_overlap_mm + oH],
+			[             bev + pad - oH , 0 + pad + 5/128          + oF],
+			[block_size_mm[2] + bev + pad, 0 + pad + 5/128          + oF],
+		],
+		function(zo) togpath1_rath_to_polypoints(
+			togpath1_make_rectangle_rath([block_size_mm[0], block_size_mm[1]], corner_ops=[["bevel", bev], ["round", 3], ["offset", zo[1]]])
+		),
+		layer_points_transform = "key0-to-z"
+	))
+	// Block, but only in the interior of the shape, leaving the feet's padbevel to make the bevels around the feet
+	// TODO: One function to generate the secondary chunk, unchunk, block, and inblock feet;
+	// they are all the same except for size and inset.
+	// `b` and `r` calculations can come with
+	let( secondary_inblock_foot = let(oH=$tgx11_offset*(sqrt(2)-1), oF=$tgx11_offset) tphl1_make_polyhedron_from_layer_function(
+		[
+			[        nub_overlap_mm - oF , -atom/2 - bev + nub_overlap_mm + oH],
+			[             bev + pad - oH , -atom/2 + pad + 5/128          + oF],
+			[block_size_mm[2] + bev + pad, -atom/2 + pad + 5/128          + oF],
+		],
+		function(zo) togpath1_rath_to_polypoints(
+			let( outset = zo[1] )
+			let( b=max(1/128, bev+outset*(sqrt(2)-1)), r=b/2 ) // b and r need to be large enough to compensate for offset
+			// Applying offset first to simplify compensation;
+			// the whole round-then-offset tradition gets weird quickly when offsets can be larger than bevel size or rounding radii,
+			// which seems to indicate we should either have rath automatically fix points,
+			// or come up with a better abstraction.
+			togpath1_make_rectangle_rath([block_size_mm[0] + outset*2, block_size_mm[1] + outset*2], corner_ops=[["bevel", b], ["round", r]])
+		),
+		layer_points_transform = "key0-to-z"
+	))
 	let( make_foot_connectors = function(gender) ["union",
 		each foot_connector_width_mm <= 0 ? [] :
 			let(fc_z0 = (gender == "m" ? 0 : -nub_overlap_mm)+1/128, fc_z1 = fc_z0 + foot_connector_thickness_mm)
@@ -415,6 +456,27 @@ togmod1_domodule(
 			for( ym = [-block_size_chunks_r[1]/2+0.5 : 1 : block_size_chunks_r[1]/2-0.5] )
 			for( xm = [-block_size_chunks_r[0]/2+0.5 : 1 : block_size_chunks_r[0]/2-0.5] )
 			["translate", [xm*chunk, ym*chunk, 0], secondary_chunk_foot],
+		] :
+		style == "tgx12-m-atom/chunk+connectors" ? ["union",
+			make_atom_feet("m", "column", foot_bevel=foot_bevel, foot_side_count=foot_side_count),
+			for( ym = [-block_size_chunks_r[1]/2+0.5 : 1 : block_size_chunks_r[1]/2-0.5] )
+			for( xm = [-block_size_chunks_r[0]/2+0.5 : 1 : block_size_chunks_r[0]/2-0.5] )
+			["translate", [xm*chunk, ym*chunk, 0], secondary_chunk_foot],
+			make_foot_connectors("m"),
+		] :
+		style == "tgx12-m-atom/block" ? ["union",
+			make_atom_feet("m", "column", foot_bevel=foot_bevel, foot_side_count=foot_side_count),
+		   secondary_block_foot,
+		] :
+		style == "tgx12-m-atom/block+connectors" ? ["union",
+			make_atom_feet("m", "column", foot_bevel=foot_bevel, foot_side_count=foot_side_count),
+		   secondary_block_foot,
+			make_foot_connectors("m"),
+		] :
+		style == "tgx12-m-atom/inblock+connectors" ? ["union",
+			make_atom_feet("m", "column+padbevel", foot_bevel=foot_bevel, foot_side_count=foot_side_count),
+		   secondary_inblock_foot,
+			make_foot_connectors("m"),
 		] :
 		assert(false, str("Unrecognized style: '", foot_style, "'"))
 	)

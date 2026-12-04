@@ -2514,6 +2514,7 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 128,
 		}),
+		
 		...multiOsdBuildRules("2023/togridpile/TGx12.0.scad", [
 			"p2651", "p2652",
 		], {
@@ -2526,6 +2527,20 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 128,
 		}),
+		...multiOsdBuildRules("2023/togridpile/TGx12.0.scad", [
+			"p2655",
+		], {
+			// Weirdly, CSG handles this one, but Manifold does not!
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPositions: {
+				// Try to match perspective of some other TOGridPile bins
+				default: [-30,-40, 30],
+				bottom : [-30,-40,-30],
+			},
+			imageSize: [512,512],
+			paletteSize: 128,
+		}),
+		
 		...multiOsdBuildRules("2023/nut/BoltCleaner0.scad", [
 			"p2650",
 		], {

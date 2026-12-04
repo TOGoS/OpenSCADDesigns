@@ -141,6 +141,22 @@
 			"$tgx11_offset": "-0.15",
 			"$tgx12_fc_r_offset": "-0.05",
 			"$fn": "32"
+		},
+		"p2655": {
+			"description": "2.5x2x3/4-inch cup for poop collector",
+			"block_size": "5atom 4atom 3/4inch",
+			"bottom_style": "tgx12-m-atom/inblock+connectors",
+			"top_style": "tgx11-f-block",
+			"cavity_type": "clarp2505-square",
+			"cavity_wall_thickness": "1.6mm",
+			"cavity_wall_min_actual_thickness": "2.1mm",
+			"foot_connector_thickness": "0.2mm",
+			"foot_connector_width": "3mm",
+			"foot_side_count": "16",
+			"lip_height": "1u",
+			"$tgx11_offset": "-0.15",
+			"$tgx12_fc_r_offset": "-0.15",
+			"$fn": "32"
 		}
 	},
 	"fileFormatVersion": "1"
