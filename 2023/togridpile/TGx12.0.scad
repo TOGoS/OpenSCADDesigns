@@ -1,4 +1,4 @@
-// TGx12.0.11 - can we uhm sqrt(2)/4 stuff
+// TGx12.0.12 - can we uhm sqrt(2)/4 stuff
 // 
 // v12.0.1:
 // - Rough first 
@@ -43,6 +43,8 @@
 // - To match TGx12.0[.10]Lib, updated to ensure nub_overlap of space under atom bevels around nubbins
 // v12.0.11:
 // - Start work on cavity modifier system, with `tsl+fs` and `ll` modifiers to square cavity.
+// v12.0.12:
+// - `floor_thickness` parameter
 // 
 // For now, chunk-based structures will only work properly when
 // block X/Y size is an integer multiple of one chunk.
@@ -66,6 +68,7 @@ foot_connector_thickness = "99mm";
 /* [Cavity] */
 
 cavity_type = "none"; // ["none", "clarp2505-square", "clarp2505-square+tsl+fs", "clarp2505-square+tsl+fs+ll"]
+cavity_floor_thickness = "1/4inch";
 // Nominal thickness of cavity wall; i.e. inset from ideal block boundary
 cavity_wall_thickness = "1u";
 // Don't let the actual wall thickness be less than this
@@ -104,6 +107,7 @@ block_size_chunks_r = togunits1_decode_vec(block_size_strs, unit="chunk", xf="ro
 lip_height_mm = togunits1_to_mm(lip_height);
 foot_connector_width_mm = togunits1_to_mm(foot_connector_width);
 foot_connector_thickness_mm = togunits1_to_mm(foot_connector_thickness);
+cavity_floor_thickness_mm = togunits1_to_mm(cavity_floor_thickness);
 cavity_wall_thickness_mm = togunits1_to_mm(cavity_wall_thickness);
 cavity_wall_min_actual_thickness_mm = togunits1_to_mm(cavity_wall_min_actual_thickness);
 
@@ -290,19 +294,21 @@ function tgx12__rblf_tpgen_to_polyhedron(rblf_tpgen, rblf_to_polypoints) =
 	tgx12__rblf_tplist_to_polyhedron(tgx12__tpgen_to_tplist(rblf_tpgen), rblf_to_polypoints);
 
 
-function tgx12__basic_cavity_rblf_tplist(block_size) =
+function tgx12__basic_cavity_rblf_tplist(block_size, floor_thickness) =
 	let( bx1 = block_size[0]/2 )
 	let( by1 = block_size[1]/2 )
 	let( bx0 = -bx1, by0 = -by1 )
 	let( u = 254/160 )
+	let( bz0 = floor_thickness )
 	let( bz1 = block_size[2]   )
 	let( cx1 = min(bx1 - cavity_wall_thickness_mm, bx1 + $tgx11_offset - cavity_wall_min_actual_thickness_mm) )
 	let( cy1 = min(by1 - cavity_wall_thickness_mm, by1 + $tgx11_offset - cavity_wall_min_actual_thickness_mm) )
 	// TODO: I suppose min_actual_thickness should be applied to everything, not just cx1 and cy1
 	let( cx0 = -cx1, cy0 = -cy1 )
+	// TODO: Assert that these are in Z order!
 	[
-		[      4*u, [cx1-1*u, cy1-1*u, cx0+1*u, cy0+1*u]],
-		[      5*u, [cx1    , cy1    , cx0    , cy0    ]],
+		[bz0      , [cx1-1*u, cy1-1*u, cx0+1*u, cy0+1*u]],
+		[bz0 + 1*u, [cx1    , cy1    , cx0    , cy0    ]],
 		[bz1 - 7*u, [cx1    , cy1    , cx0    , cy0    ]],
 		[bz1 - 3*u, [bx1-2*u, by1-2*u, bx0+2*u, by0+2*u]],
 		[bz1 - 2*u, [bx1-3*u, by1-3*u, bx0+3*u, by0+3*u]],
@@ -423,7 +429,7 @@ togmod1_domodule(
 	// since we must always apply it anyway.
 	// TODO: Centralize cavity generation; take a list of features to apply and just keep
 	// wrapping the tpgen until we run out.
-	let( basic_cavity_tplist = tgx12__basic_cavity_rblf_tplist(block_size_mm) )
+	let( basic_cavity_tplist = tgx12__basic_cavity_rblf_tplist(block_size_mm, floor_thickness=cavity_floor_thickness_mm) )
 	let( basic_cavity_tpgen = tgx12__tplist_to_tpgen(basic_cavity_tplist, tgx12__lerp_vectors) )
 	let( tgx12__apply_cavity_rblf_tpgen_modifier = function(base_tpgen, modifier)
 		modifier == "fs" ? tgx12__merge_tpgen(
