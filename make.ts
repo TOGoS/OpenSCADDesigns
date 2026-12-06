@@ -2572,6 +2572,18 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 128,
 		}),
+		...multiOsdBuildRules("2023/togridpile/MinCup0.scad", [
+			"p2657",
+		], {
+			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
+			cameraPositions: {
+				// Try to match perspective of some other TOGridPile bins
+				default: [-30,-40, 30],
+				bottom : [-30,-40,-30],
+			},
+			imageSize: [512,512],
+			paletteSize: 128,
+		}),
 	},
 });
 

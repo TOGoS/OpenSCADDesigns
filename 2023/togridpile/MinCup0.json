@@ -1,0 +1,12 @@
+{
+	"parameterSets": {
+		"p2657": {
+			"block_size": "5atom 4atom 1atom",
+			"lip_enabled": "true",
+			"wall_actual_thickness": "1u",
+			"$tgx11_offset": "-0.1",
+			"$fn": "12"
+		}
+	},
+	"fileFormatVersion": "1"
+}
