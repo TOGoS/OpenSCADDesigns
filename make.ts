@@ -2585,7 +2585,7 @@ const builder = new Builder({
 			paletteSize: 128,
 		}),
 		...multiOsdBuildRules("2023/togridpile/P2658Like.scad", [
-			"p2658",
+			"p2658", "p2661",
 		], {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
 			cameraPositions: {
