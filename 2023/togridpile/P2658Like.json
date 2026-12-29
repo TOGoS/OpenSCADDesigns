@@ -1,0 +1,19 @@
+{
+	"parameterSets": {
+		"p2658": {
+			"block_width": "3chunk",
+			"block_depth": "1chunk",
+			"block_height": "1chunk",
+			"bottom_segmentation": "chunk",
+			"octhole_width": "1+3/8inch",
+			"sqahole_width": "1+1/4inch",
+			"chunk_center_hole_style": "THL-1002",
+			"magnet_hole_depth": "2.4mm",
+			"magnet_hole_diameter": "6.2mm",
+			"lip_height": "-1mm",
+			"$tgx11_offset": "-0.15",
+			"$fn": "24"
+		}
+	},
+	"fileFormatVersion": "1"
+}

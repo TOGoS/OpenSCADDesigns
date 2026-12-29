@@ -1,4 +1,4 @@
-// TGx11.1Lib - v11.1.25
+// TGx11.1Lib - v11.1.69
 // 
 // Attempt at re-implementation of TGx9 shapes
 // using TOGMod1 S-shapes and cleaner APIs with better defaults.
@@ -68,6 +68,9 @@
 // - Note UH OH regarding tgx11_chunk_xs_half_qath being 'somewhat wrong'
 // - These changes are somewhat experimental; they are a step towards correctness
 //   and flexibility but could turn out to be buggy or just over-complicated!
+// v11.1.26:
+// - tgx11_mid_2d(block_size, segmentation="block")
+// - tgx11_mid(block_size, zrange, segmentation="block")
 
 module __tgx11lib_end_params() { }
 
@@ -405,6 +408,29 @@ function tgx11_block_bottom(
 	) :
 	tgx11_atomic_block_bottom(block_size_ca, bottom_shape=bottom_shape, segmentation=segmentation, v6hc_style=v6hc_style, foot_bevel=foot_bevel);
 
+
+function tgx11_mid_2d(block_size_ca, zrange, segmentation="block") =
+	let( seginfo = /* [size_segments, segment_size_mm] */
+		segmentation == "block" ? [[1,1], togridlib3_decode_vector(block_size_ca, unit=[1,"mm"])] :
+		[togridlib3_decode_vector(block_size_ca, unit=[1,segmentation]), togridlib3_decode_vector([[1,segmentation],[1,segmentation]], unit=[1,"mm"])]
+	)
+	let( segment = togmod1_make_polygon(tgx11_chunk_xs_points(
+		size = seginfo[1],
+		offset = $tgx11_offset
+	)))
+	["union",
+		for( ym = [-seginfo[0][1]/2 + 0.5 : 1 : +seginfo[0][1]/2 - 0.5] )
+		for( xm = [-seginfo[0][0]/2 + 0.5 : 1 : +seginfo[0][0]/2 - 0.5] )
+		["translate", [xm*seginfo[1][0], ym*seginfo[1][1]], segment],
+
+		let( bev = togridlib3_decode([1,"tgp-standard-bevel"]) )
+		let( block_size_mm = togridlib3_decode_vector(block_size_ca, unit=[1,"mm"]) )
+		togmod1_make_rect([block_size_mm[0] - bev*2 + $tgx11_offset*2, block_size_mm[1] - bev*2 + $tgx11_offset*2]),
+	];
+
+function tgx11_mid(block_size_ca, zrange, segmentation="block") =
+	togmod1_linear_extrude_z(zrange, tgx11_mid_2d(block_size_ca, segmentation=segmentation));
+
 /**
  * A whole, complete block, including bottom top ('lip').
  * The gender (for offset purposes) of the bottom will be $tgx11_gender,
@@ -421,6 +447,7 @@ function tgx11_block(
 	top_shape = undef,
 	bottom_foot_bevel = 0,
 	top_segmentation = "atom",
+	mid_segmentation = "block",
 	top_foot_bevel = 0
 ) =
 let(block_size = togridlib3_decode_vector(block_size_ca))
@@ -433,10 +460,7 @@ let(positive_lip_height = lip_height > 0 ? lip_height : 0)
 let(top_shape_eff = is_undef(top_shape) ? bottom_shape : top_shape)
 ["difference",
 	["intersection",
-		tphl1_extrude_polypoints([-1,block_size[2]+positive_lip_height], tgx11_chunk_xs_points(
-			size = block_size,
-			offset = $tgx11_offset
-		)),
+		tgx11_mid(block_size_ca, [-1,block_size[2]+positive_lip_height], segmentation=mid_segmentation),
 		tgx11_block_bottom(
 			[
 				block_size_ca[0],
@@ -461,7 +485,8 @@ let(top_shape_eff = is_undef(top_shape) ? bottom_shape : top_shape)
 	let( atom_bottom_subtraction = ["union", each atom_bottom_subtractions] )
 	for(xm=atom_xms) for(ym=atom_yms) ["translate", [xm*atom, ym*atom, 0], atom_bottom_subtraction],
 	
-	if( lip_height > 0 ) ["translate", [0,0,block_size[2]], tgx11_block_bottom(
+	if( lip_height < 0 && top_segmentation == "solid-lip" ) assert(false, "Don't use 'solid-lip' segmentation with negative lip height until we decide what that means"),
+	if( lip_height > 0 && top_segmentation != "solid-lip" ) ["translate", [0,0,block_size[2]], tgx11_block_bottom(
 		block_size_ca,
 		bottom_shape = top_shape_eff,
 		segmentation = top_segmentation,

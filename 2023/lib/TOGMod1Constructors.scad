@@ -1,4 +1,4 @@
-// TOGMod1Constructors-v1.11
+// TOGMod1Constructors-v1.12
 // 
 // Functions to construct objects understood by TOGMod1
 // 
@@ -37,6 +37,8 @@
 //   which would have gone unnoticed for symmetrical shapes centered at 0,0.
 // v1.11:
 // - Remove an 'echo'
+// v1.12:
+// - Add togmod1_make_beveled_rect and togmod1_beveled_rect_points
 
 use <./TOGArrayLib1.scad>
 
@@ -94,6 +96,10 @@ function togmod1_rounded_rect_points(size, r, pos=[0,0], simplify_rounded_sides=
 	for(a=[0 : 1 : qfny]) let(ang=270 + a*90/quarterfn) finalizepos([ size[0]/2-rx + rx*cos(ang), -size[1]/2+ry + ry*sin(ang)]),
 ];
 
+function togmod1_beveled_rect_points(size, bev, pos=[0,0], simplify_rounded_sides=false) =
+	// rounded with $fn=4 happens to work because of the crappy rounding algorithm assumed everywhere
+	togmod1_rounded_rect_points(size, bev, pos, simplify_rounded_sides=simplify_rounded_sides, $fn=4);
+
 function togmod1_make_rect(size) =
 	togmod1_make_polygon([
 		[-size[0]/2, -size[1]/2],
@@ -105,6 +111,9 @@ function togmod1_make_rect(size) =
 function togmod1_make_rounded_rect(size, r) =
 	r == 0 ? togmod1_make_rect(size) :
 	togmod1_make_polygon(togmod1_rounded_rect_points(size,r,simplify_rounded_sides=true));
+function togmod1_make_beveled_rect(size, bev) =
+	bev == 0 ? togmod1_make_rect(size) :
+	togmod1_make_polygon(togmod1_beveled_rect_points(size,bev,simplify_rounded_sides=true));
 
 /**
  * Returns points for an approximation of a circle where points are at distance r from pos.
