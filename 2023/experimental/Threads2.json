@@ -1551,6 +1551,20 @@
 			"outer_threads": "7/8-10-UNC",
 			"slot_width": "5mm",
 			"$fn": "144"
+		},
+		"p2662": {
+			"description": "1\"-thick 1+3/8\"-side-to-side octagonal nut with 1+1/4-7-UNC inner threads",
+			"$fn": "64",
+			"handedness": "right",
+			"head_height": "25.4",
+			"head_surface_offset": "-0.1",
+			"head_shape": "octagon",
+			"head_width": "34.925",
+			"inner_thread_radius_offset": "0.3",
+			"inner_threads": "1+1/4-7-UNC",
+			"outer_thread_radius_offset": "-0.1",
+			"outer_threads": "none",
+			"total_height": "25.4"
 		}
 	},
 	"fileFormatVersion": "1"

@@ -1306,7 +1306,7 @@ const builder = new Builder({
 			paletteSize: 64,
 		}),
 		...multiOsdBuildRules("2023/experimental/Threads2.scad", [
-			"p2628",
+			"p2628", "p2662",
 		], {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
 			cameraPosition: DEFAULT_THREADS2_CAMERA_POSITION,
@@ -1503,6 +1503,14 @@ const builder = new Builder({
 			imageSize: [384, 384],
 		}),
 		
+		...multiFromStlBuildRules({
+			"p1991-from-stl": "urn:bitprint:HRUCYY3JCQXUI7G36RBV2VI3NR63VALY.77JHPOSDBAFCHKL3XUW3VBOOJJ6PY3UB44ML5LQ",
+		}, {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPosition: [-10,-20, 20],
+			imageSize: [512, 512],
+			paletteSize: 128
+		}),
 		...multiOsdBuildRules("2023/spacer/UnistrutMountingWasher1.scad", ["p1992"], {
 			cameraPosition: [-10,-20, 20],
 			imageSize: [256, 256],
@@ -1510,6 +1518,14 @@ const builder = new Builder({
 		...multiOsdBuildRules("2023/experimental/Clarp2506.scad", ["p1993"], {
 			cameraPosition: [-10,-20, 20],
 			imageSize: [512, 512],
+		}),
+		...multiFromStlBuildRules({
+			"p1994-from-stl": "urn:bitprint:C364LRIT23I7F2TOOGFU5HIMPRF2WT4G.SYMWX7EOUKOQW6JOYUGMZQY5K4N5XGUR36XIX5A",
+		}, {
+			openScadCmd: OPENSCAD202101_CMD,
+			cameraPosition: [-20,-10, 20],
+			imageSize: [512, 512],
+			paletteSize: 128
 		}),
 		...multiOsdBuildRules("2023/conduit/Clarp2505.scad", [
 			"p2001","p2002","p2028",
