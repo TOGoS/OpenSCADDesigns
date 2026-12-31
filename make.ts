@@ -1706,7 +1706,10 @@ const builder = new Builder({
 			imageSize: [256, 256],
 			paletteSize: 32,
 		}),
-		...multiOsdBuildRules("2023/togridpile/TOGridPileMinimalBaseplate4.scad", ["p2107","p2108","p2110","p2111","p2113","p2117"], {
+		...multiOsdBuildRules("2023/togridpile/TOGridPileMinimalBaseplate4.scad", [
+			"p2107","p2108","p2110","p2111","p2113","p2117",
+			"p2664",
+		], {
 			cameraPosition: [-40, -30, 60],
 			imageSize: [512, 512],
 			paletteSize: 32,

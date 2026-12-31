@@ -88,6 +88,23 @@
 			"lip_height": "1.5u",
 			"outer_offset": "-0.1",
 			"size_chunks": "[3, 3]"
+		},
+		"p2664": {
+			"$fn": "24",
+			"$tgx11_offset": "-0.15",
+			"bottom_hole_membrane_thickness": "0.2mm",
+			"bottom_hole_style": "THL-1001",
+			"bowtie_cutout_style": "round",
+			"bowtie_offset": "-0.1",
+			"bowtie_ridge_height": "1.6mm",
+			"bowtie_ridge_width": "1u",
+			"column_extra_depth": "0.5u",
+			"column_extra_depth_dxdy": "0.5",
+			"corner_hole_style": "frank:3.2mm,5mm",
+			"floor_thickness": "1.5u",
+			"lip_height": "1.5u",
+			"outer_offset": "-0.1",
+			"size_chunks": "[4, 4]"
 		}
 	},
 	"fileFormatVersion": "1"

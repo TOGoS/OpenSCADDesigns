@@ -1,4 +1,4 @@
-// TOGridPileMinimalBaseplate4.4
+// TOGridPileMinimalBaseplate4.5
 // 
 // With experimental 'tall' lips that cups
 // rest on instead of resting on the floor.
@@ -11,6 +11,8 @@
 // - Option for bottom hole membranes
 // v4.4:
 // - Option for cake holes
+// v4.5:
+// - Option for 'frank:3.2mm,5mm' corner holes
 
 size_chunks = [4,4];
 
@@ -23,6 +25,9 @@ floor_thickness = "1u";
 bottom_hole_style = "THL-1001";
 // Set to extrusion layer thickness, e.g. 0.3mm, to make a single-layer membrane, which you'll have to punch through, but that might print more nicely
 bottom_hole_membrane_thickness = "0mm";
+
+/* [Corner holes] */
+corner_hole_style = "none"; // ["none","frank:3.2mm,5mm"]
 
 /* [Bowtie connector cutouts] */
 bowtie_cutout_style = "none"; // ["none","round"]
@@ -142,17 +147,30 @@ bottom_hole_membrane_thickness_mm = togunits1_to_mm(bottom_hole_membrane_thickne
 
 bottom_hole_bottom_z = bottom_hole_membrane_thickness_mm <= 0 ? -1 : bottom_hole_membrane_thickness_mm;
 
-function make_screw_hole(style) = ["render", tog_holelib2_hole(style,
+function make_screw_hole(style) = tog_holelib2_hole(style,
 	depth = floor_thickness_mm - bottom_hole_bottom_z
-)];
+);
 
+function make_corner_hole(style, bottom_z) =
+	style == "frank:3.2mm,5mm" ?
+		let( d0 = 3.2, d1 = 6.35 )
+		let(z0=bottom_z)
+		tphl1_make_z_cylinder(zds=[
+			[z0     , d0    ],
+			[3*u    , d0    ],
+			[3*u    , d1    ],
+			[3*u+10 , d1+20 ],
+		]) :
+	style == "none" ? ["union"] :
+	assert(false, str("Unrecognized corner hole style: '", style, "'"));
 
 chunk_subtraction = ["union",
 	chunk_main_subtraction,
 	
 	bottom_hole_style == "cake" ? togmod1_linear_extrude_z([bottom_hole_bottom_z, total_height_mm+1], cakes) :
 	
-	let(screw_hole = make_screw_hole(bottom_hole_style)) ["union",
+	let(screw_hole = ["render", make_screw_hole(bottom_hole_style)])
+	["union",
 		for( ym=[-1,0,1] ) for( xm=[-1,0,1] )
 			["translate", [xm*atom,ym*atom,floor_thickness_mm], screw_hole]
 	]
@@ -167,6 +185,24 @@ bowtie_posrots = [
 	for( xm=[-size_chunks[0]/2, size_chunks[0]/2] )
 	[[xm,ym]*chunk, [0,0,0]],
 ];
+
+interior_corner_hole_positions = [
+	for( xm=[-size_chunks[0]/2+1 : 1 : size_chunks[0]/2-1] )
+	for( ym=[-size_chunks[1]/2+1 : 1 : size_chunks[1]/2-1] )
+	[xm*chunk, ym*chunk]
+];
+exterior_corner_hole_positions = [
+	for( xm=[-size_chunks[0]/2 : 1 : size_chunks[0]/2] )
+	for( ym=[-size_chunks[1]/2, size_chunks[1]/2] )
+	[xm*chunk, ym*chunk],
+	
+	for( xm=[-size_chunks[0]/2, size_chunks[0]/2] )
+	for( ym=[-size_chunks[1]/2+1 : 1 : size_chunks[1]/2-1] )
+	[xm*chunk, ym*chunk],
+];
+
+interior_corner_hole = make_corner_hole(corner_hole_style, bottom_hole_bottom_z);
+exterior_corner_hole = make_corner_hole(corner_hole_style, -1);
 
 togmod1_domodule(["difference",
 	outer_hull,
@@ -184,5 +220,8 @@ togmod1_domodule(["difference",
 
 	for( posrot=bowtie_posrots )
 	["translate", posrot[0], ["rotate", posrot[1], bowtie_cutout]],
+	
+	for( pos=interior_corner_hole_positions ) ["translate", pos, interior_corner_hole],
+	for( pos=exterior_corner_hole_positions ) ["translate", pos, exterior_corner_hole],
 ]);
 
