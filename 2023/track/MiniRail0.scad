@@ -1,4 +1,4 @@
-// MiniRail0.19
+// MiniRail0.20
 // 
 // v0.2
 // - Attempt to fix clip path to be not too tight in parts
@@ -52,6 +52,8 @@
 // - 'render' holes
 // 0.19:
 // - Option for hole remedy depth, which is by default 0.3
+// v0.20:
+// - Skip first notch at each end when bowtie cutouts enabled
 // 
 // Notes:
 // - As of v0.13, the clips do not take rail_thickness_u or rail_width_u into account.
@@ -116,20 +118,19 @@ function make_minirail_hull(
 	taper_length = 4,
 	offset = $tgx11_offset,
 	notch_width = notch_width,
-	notch_spacing = 19.05
+	notch_positions = []
 ) =
-let( length_notches = round(length/notch_spacing) )
 tphl1_make_polyhedron_from_layer_function([
 	[-length/2               , -1, 0],
 	[-length/2 + taper_length,  0, 0],
 
-	if( notch_width > 0 ) for( xm=[-length_notches/2+0.5 : 1 : +length_notches/2-0.5] ) each [
-		[xm*notch_spacing - notch_width/2 - 1,  0, 0],
-		[xm*notch_spacing - notch_width/2    ,  0, 1],
-		[xm*notch_spacing + notch_width/2    ,  0, 1],
-		[xm*notch_spacing + notch_width/2 + 1,  0, 0],
+	if( notch_width > 0 ) for( x=notch_positions ) each [
+		[x - notch_width/2 - 1,  0, 0],
+		[x - notch_width/2    ,  0, 1],
+		[x + notch_width/2    ,  0, 1],
+		[x + notch_width/2 + 1,  0, 0],
 	],
-
+	
 	[+length/2 - taper_length,  0, 0],
 	[+length/2               , -1, 0],
 ], function(lon)
@@ -156,11 +157,19 @@ let( bowtie_cutout =
 	bowtie_style == "round" ? ["linear-extrude-zs", [-20, 20], roundbowtie0_make_bowtie_2d(6.35, lobe_count=2, offset=-bowtie_offset)] :
 	assert(false, str("Unrecognized bowtie style: '", bowtie_style, "'"))
 )
+let( length_notches = round(length/notch_spacing) )
+let( notch_positions =
+	let( notch_xm0 = bowtie_style == "none" ? 0.5 : 1.5 )
+	[
+		for( xm=[-length_notches/2+notch_xm0 : 1 : +length_notches/2-notch_xm0] )
+		xm*notch_spacing
+	]
+)
 ["difference",
 	["translate", [0, 0, 2*u], make_minirail_hull(
 		length,
 		notch_width = notches_enabled ? 6.35 : 0,
-		notch_spacing = notch_spacing
+		notch_positions = notch_positions
 	)],
 	for( xm=[-length_mholes/2+xm0offset     : 1 : length_mholes/2-xm0offset+0.1] ) ["translate", [xm*mhole_pitch, 0, 0], mhole],
 	for( xm=[-length_mholes/2+xm0offset+0.5 : 1 : length_mholes/2-xm0offset+0.1] ) ["translate", [xm*mhole_pitch, 0, 0], alt_mhole],

@@ -105,6 +105,15 @@
 			"notches_enabled": "true",
 			"offset": "-0.1"
 		},
+		"p2665": {
+			"alt_hole_type": "THL-1009",
+			"hole_type": "THL-1009",
+			"length_chunks": "6",
+			"mode": "rail",
+			"notches_enabled": "true",
+			"bowtie_style": "round",
+			"offset": "-0.15"
+		},
 		"-- Hooks --": "",
 		"p1536": {
 			"mode": "miniclip",

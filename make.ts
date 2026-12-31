@@ -2621,6 +2621,14 @@ const builder = new Builder({
 			imageSize: [512,512],
 			paletteSize: 64,
 		}),
+		...multiOsdBuildRules("2023/track/MiniRail0.scad", [
+			"p2665",
+		], {
+			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
+			cameraPosition: [-180,  90, 150],
+			imageSize: [512,512],
+			paletteSize: 64,
+		}),
 	},
 });
 
