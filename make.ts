@@ -2610,6 +2610,14 @@ const builder = new Builder({
 			},
 			imageSize: [512, 512],
 		}),
+		...multiOsdBuildRules("2023/experimental/Threads2.scad", [
+			"p2663",
+		], {
+			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
+			cameraPosition: [ 60, 120, 90],
+			imageSize: [512,512],
+			paletteSize: 64,
+		}),
 	},
 });
 

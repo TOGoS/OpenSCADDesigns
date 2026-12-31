@@ -1554,7 +1554,6 @@
 		},
 		"p2662": {
 			"description": "1\"-thick 1+3/8\"-side-to-side octagonal nut with 1+1/4-7-UNC inner threads",
-			"$fn": "64",
 			"handedness": "right",
 			"head_height": "25.4",
 			"head_surface_offset": "-0.1",
@@ -1564,7 +1563,30 @@
 			"inner_threads": "1+1/4-7-UNC",
 			"outer_thread_radius_offset": "-0.1",
 			"outer_threads": "none",
-			"total_height": "25.4"
+			"total_height": "25.4",
+			"$fn": "64"
+		},
+		"p2663": {
+			"description": "1-inch-long 1+1/4-7 bolt with straight 24mm hole and 1/4\" slot",
+			"comments": [
+				"for holding cat pill bottles inside p2662, since it's a bit loose"
+			],
+			"total_height": "25.4",
+			"handedness": "right",
+			"head_height": "6.35",
+			"head_shape": "octagon",
+			"head_surface_offset": "-0.1",
+			"head_width": "32",
+			"inner_threads": "straight-24mm",
+			"inner_thread_inset": "0",
+			"inner_thread_taper_length": "-1",
+			"inner_thread_radius_offset": "0.3",
+			"outer_threads": "1+1/4-7-UNC",
+			"outer_thread_inset": "1",
+			"outer_thread_taper_length": "1",
+			"outer_thread_radius_offset": "-0.2",
+			"slot_width": "6.5mm",
+			"$fn": "144"
 		}
 	},
 	"fileFormatVersion": "1"
