@@ -1642,7 +1642,10 @@ const builder = new Builder({
 			paletteSize: 64,
 		}),
 		...multiOsdBuildRules("2023/experimental/DesiccantHolder1.scad", ["p2075"], {
-			cameraPosition: [20,-40,-30],
+			cameraPositions: {
+				top    : [  20, -40,  60],
+				default: [  20, -40, -30],
+			},
 			imageSize: [384, 384],
 			paletteSize: 128,
 		}),
@@ -2626,6 +2629,14 @@ const builder = new Builder({
 		], {
 			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
 			cameraPosition: [-180,  90, 150],
+			imageSize: [512,512],
+			paletteSize: 64,
+		}),
+		...multiOsdBuildRules("2023/hook/RopeyHook0.scad", [
+			"p2667",
+		], {
+			openScadCmd: OPENSCAD2024_MANIFOLD_CMD,
+			cameraPosition: [  90, -90,  90],
 			imageSize: [512,512],
 			paletteSize: 64,
 		}),
